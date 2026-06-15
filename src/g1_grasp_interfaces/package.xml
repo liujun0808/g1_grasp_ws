@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>g1_grasp_interfaces</name>
+  <version>0.1.0</version>
+  <description>Custom interfaces for the G1 grasp workspace.</description>
+  <maintainer email="dev@example.com">g1_grasp_ws</maintainer>
+  <license>MIT</license>
+
+  <!-- 本包是 CMake 类型接口包，用 rosidl 从 .srv 文件生成 C++/Python 接口代码。 -->
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>rosidl_default_generators</buildtool_depend>
+
+  <!-- SolveIk.srv 使用 geometry_msgs/PoseStamped，因此需要 geometry_msgs。 -->
+  <depend>geometry_msgs</depend>
+
+  <!-- 运行时其他包需要 rosidl_default_runtime 来加载生成的 service 类型。 -->
+  <exec_depend>rosidl_default_runtime</exec_depend>
+
+  <!-- 声明本包属于 ROS2 interface packages 组，这是接口包的标准写法。 -->
+  <member_of_group>rosidl_interface_packages</member_of_group>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

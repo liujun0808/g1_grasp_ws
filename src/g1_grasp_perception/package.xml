@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>g1_grasp_perception</name>
+  <version>0.1.0</version>
+  <description>ROS2 perception nodes for G1 grasp target pose publishing.</description>
+  <maintainer email="dev@example.com">g1_grasp_ws</maintainer>
+  <license>MIT</license>
+
+  <!-- 这个包是 Python ROS2 感知节点包，负责把目标位姿发布给 C++ motion 节点。 -->
+  <buildtool_depend>ament_python</buildtool_depend>
+
+  <!-- yolo_grasp_node 订阅 Image/CameraInfo，发布 PoseStamped。 -->
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

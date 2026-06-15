@@ -1,0 +1,31 @@
+# ===== Request：C++ motion 节点发给 PyRoki IK service 的内容 =====
+
+# 选择哪条手臂参与 IK：
+# - left：只求左臂 7 关节
+# - right：只求右臂 7 关节
+# - both：同时求左右臂 14 关节
+string active_arm
+
+# 目标末端位姿。当前约定 frame_id 使用机器人基座/URDF 根坐标系，例如 pelvis。
+geometry_msgs/PoseStamped target_pose
+
+# 当前关节角初值 seed。C++ 节点会按 seed_joint_names 的顺序传入当前双臂关节角。
+# PyRoki 会把这些 seed 填入完整 actuated joint 向量；未传入的腿、腰、手指保持默认值。
+string[] seed_joint_names
+float64[] seed_positions
+---
+# ===== Response：PyRoki IK service 返回给 C++ motion 节点的内容 =====
+
+# success=false 时，C++ 节点会打印 message，并回退到 Pinocchio C++ IK。
+bool success
+string message
+
+# 求解成功后，这三组数组必须同序：
+# joint_names[i] 对应 motor_indices[i]，目标关节角为 q_solution[i]。
+string[] joint_names
+int64[] motor_indices
+float64[] q_solution
+
+# FK 校验误差，便于日志判断 IK 结果质量。
+float64 position_error
+float64 orientation_error

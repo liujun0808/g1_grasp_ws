@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>g1_grasp_motion</name>
+  <version>0.1.0</version>
+  <description>Dual-arm IK, dynamics feedforward, and Unitree G1 LowCmd output.</description>
+  <maintainer email="dev@example.com">g1_grasp_ws</maintainer>
+  <license>MIT</license>
+
+  <!-- 本包是 C++ ROS2 节点包，因此使用 ament_cmake。 -->
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- build_depend 是编译时依赖。 -->
+  <!-- Eigen：矩阵和向量运算；Pinocchio：IK fallback 和 RNEA 前馈力矩。 -->
+  <!-- Ruckig：从当前关节角到目标关节角生成 q/dq/ddq 轨迹。 -->
+  <!-- unitree_api：官方 MotionSwitchClient 的 service 请求/响应消息。 -->
+  <!-- unitree_hg：Unitree G1 LowCmd/LowState 低层消息。 -->
+  <build_depend>eigen</build_depend>
+  <build_depend>eigen3_cmake_module</build_depend>
+  <build_depend>g1_grasp_interfaces</build_depend>
+  <build_depend>geometry_msgs</build_depend>
+  <build_depend>pinocchio</build_depend>
+  <build_depend>rclcpp</build_depend>
+  <build_depend>ruckig</build_depend>
+  <build_depend>sensor_msgs</build_depend>
+  <build_depend>unitree_api</build_depend>
+  <build_depend>unitree_hg</build_depend>
+
+  <!-- exec_depend 是运行时依赖，ros2 run/launch 时需要这些包存在。 -->
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>g1_grasp_interfaces</exec_depend>
+  <exec_depend>pinocchio</exec_depend>
+  <exec_depend>rclcpp</exec_depend>
+  <exec_depend>ruckig</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>unitree_api</exec_depend>
+  <exec_depend>unitree_hg</exec_depend>
+
+  <!-- 测试/静态检查依赖；当前主要用于以后扩展 lint 和单元测试。 -->
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

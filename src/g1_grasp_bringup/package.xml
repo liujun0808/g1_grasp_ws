@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>g1_grasp_bringup</name>
+  <version>0.1.0</version>
+  <description>Launch files for the G1 grasp pipeline.</description>
+  <maintainer email="dev@example.com">g1_grasp_ws</maintainer>
+  <license>MIT</license>
+
+  <!-- bringup 是 launch-only CMake 包，不编译节点，只安装 launch 文件。 -->
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- 启动文件会拉起 motion C++ 节点和 pyroki Python IK service。 -->
+  <exec_depend>g1_grasp_motion</exec_depend>
+  <exec_depend>g1_grasp_perception</exec_depend>
+  <exec_depend>g1_grasp_pyroki</exec_depend>
+  <exec_depend>realsense2_camera</exec_depend>
+
+  <!-- launch/launch_ros 是 ROS2 Python launch 系统需要的运行依赖。 -->
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

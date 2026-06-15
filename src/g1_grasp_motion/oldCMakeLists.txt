@@ -1,0 +1,138 @@
+cmake_minimum_required(VERSION 3.5)
+project(g1_grasp_motion)
+
+# Foxy 默认编译器较老，显式使用 C++17，便于兼容现代 C++ 接口。
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 17)
+endif()
+
+# Pinocchio: 运动学/动力学；Ruckig: 轨迹时间参数化；unitree_hg: G1 LowCmd/LowState。
+find_package(ament_cmake REQUIRED)
+
+# Eigen 是 Pinocchio 和本包矩阵运算的基础依赖。
+find_package(eigen3_cmake_module QUIET)
+find_package(Eigen3 REQUIRED)
+
+# 本包通过 SolveIk.srv 和 Python IK service 通信。
+find_package(g1_grasp_interfaces REQUIRED)
+
+# geometry_msgs 提供 PoseStamped，sensor_msgs 提供 JointState。
+find_package(geometry_msgs REQUIRED)
+find_package(pinocchio REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(ruckig REQUIRED)
+find_package(sensor_msgs REQUIRED)
+
+# unitree_api 被官方 MotionSwitchClient 使用；unitree_hg 提供 LowCmd/LowState 消息。
+find_package(unitree_api REQUIRED)
+find_package(unitree_hg REQUIRED)
+
+# The official G1 MotionSwitchClient is distributed in the Unitree ROS2 example include
+# directory, not in this package. Keep this as a hard dependency because the node should
+# behave like the official low-level example on the robot.
+set(UNITREE_ROS2_INCLUDE_DIR "" CACHE PATH "Path to unitree_ros2/example/src/include")
+if(NOT UNITREE_ROS2_INCLUDE_DIR AND DEFINED ENV{UNITREE_ROS2_ROOT})
+  set(UNITREE_ROS2_INCLUDE_DIR "$ENV{UNITREE_ROS2_ROOT}/example/src/include")
+endif()
+
+find_path(UNITREE_G1_EXAMPLE_INCLUDE_DIR
+  NAMES g1/g1_motion_switch_client.hpp
+  HINTS
+    ${UNITREE_ROS2_INCLUDE_DIR}
+    $ENV{UNITREE_ROS2_INCLUDE_DIR}
+    $ENV{HOME}/unitree_ros2/example/src/include
+    $ENV{HOME}/unitree_ros2-master/example/src/include
+)
+
+if(NOT UNITREE_G1_EXAMPLE_INCLUDE_DIR)
+  message(FATAL_ERROR
+    "Cannot find g1/g1_motion_switch_client.hpp. "
+    "Set UNITREE_ROS2_ROOT to the unitree_ros2 source root, or pass "
+    "-DUNITREE_ROS2_INCLUDE_DIR=/path/to/unitree_ros2/example/src/include.")
+endif()
+
+add_executable(dual_arm_motion_node
+  src/dual_arm_motion_node.cpp
+  ${UNITREE_G1_EXAMPLE_INCLUDE_DIR}/../src/common/motor_crc_hg.cpp
+)
+
+add_executable(arm_fk_state_node
+  src/arm_fk_state_node.cpp
+)
+add_executable(right_wrist_motor_test_node
+  src/right_wrist_motor_test_node.cpp
+  ${UNITREE_G1_EXAMPLE_INCLUDE_DIR}/../src/common/motor_crc_hg.cpp
+)
+# include 目录下是拆分出的 IK、Ruckig、动力学前馈和 LowCmd 工具头文件。
+# UNITREE_G1_EXAMPLE_INCLUDE_DIR/common 是官方 base_client.hpp、patch.hpp 等依赖所在目录。
+target_include_directories(dual_arm_motion_node PRIVATE
+  include
+  ${EIGEN3_INCLUDE_DIRS}
+  ${UNITREE_G1_EXAMPLE_INCLUDE_DIR}
+  ${UNITREE_G1_EXAMPLE_INCLUDE_DIR}/common
+)
+
+target_include_directories(arm_fk_state_node PRIVATE
+  include
+  ${EIGEN3_INCLUDE_DIRS}
+)
+
+target_include_directories(right_wrist_motor_test_node PRIVATE
+  include
+  ${UNITREE_G1_EXAMPLE_INCLUDE_DIR}
+  ${UNITREE_G1_EXAMPLE_INCLUDE_DIR}/common
+)
+# ament_target_dependencies 会把 ROS2 包的 include、link、运行依赖都挂到目标上。
+ament_target_dependencies(dual_arm_motion_node
+  g1_grasp_interfaces
+  geometry_msgs
+  rclcpp
+  sensor_msgs
+  unitree_api
+  unitree_hg
+)
+
+ament_target_dependencies(right_wrist_motor_test_node
+  rclcpp
+  unitree_api
+  unitree_hg
+)
+
+ament_target_dependencies(arm_fk_state_node
+  rclcpp
+  sensor_msgs
+  unitree_hg
+)
+
+# Pinocchio 和 Ruckig 提供 CMake imported target，因此这里用 target_link_libraries。
+target_link_libraries(dual_arm_motion_node
+  pinocchio::pinocchio
+  ruckig::ruckig
+)
+
+target_link_libraries(arm_fk_state_node
+  pinocchio::pinocchio
+)
+
+# ROS2 可执行文件安装到 lib/<package>，供 ros2 run/launch 查找。
+install(TARGETS
+  dual_arm_motion_node
+  arm_fk_state_node
+  right_wrist_motor_test_node
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+# 安装头文件，便于后续包复用 g1_grasp_motion/include 下的工具函数。
+install(DIRECTORY include/
+  DESTINATION include
+)
+
+# 安装 models 目录，launch 默认会从 package share 目录定位 URDF。
+install(DIRECTORY models
+  DESTINATION share/${PROJECT_NAME}
+)
+
+# 导出 include 目录给依赖本包的其他 C++ 包。
+ament_export_include_directories(include)
+
+ament_package()

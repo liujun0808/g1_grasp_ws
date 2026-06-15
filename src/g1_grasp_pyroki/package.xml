@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>g1_grasp_pyroki</name>
+  <version>0.1.0</version>
+  <description>PyRoki IK service for G1 grasping.</description>
+  <maintainer email="dev@example.com">g1_grasp_ws</maintainer>
+  <license>MIT</license>
+
+  <!-- 本包是 Python ROS2 节点包，因此使用 ament_python。 -->
+  <buildtool_depend>ament_python</buildtool_depend>
+
+  <!-- PyRoki service 使用自定义 SolveIk.srv，并通过 rclpy 创建 ROS2 service。 -->
+  <depend>g1_grasp_interfaces</depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <!-- PyRoki/JAX/yourdfpy 不是 apt/ROS 依赖，请在 G1 上用 pip 或源码安装。 -->
+
+  <!-- Python 包常规测试依赖；当前不作为运行必须项。 -->
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
